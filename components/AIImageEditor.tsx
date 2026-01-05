@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { GoogleGenAI } from '@google/genai';
 import { SparePart } from '../types';
@@ -51,11 +50,14 @@ const AIImageEditor: React.FC<AIImageEditorProps> = ({ part, onUpdate, onClose }
         },
       });
 
-      for (const part of result.candidates[0].content.parts) {
-        if (part.inlineData) {
-          const newUrl = `data:image/png;base64,${part.inlineData.data}`;
-          setCurrentImage(newUrl);
-          onUpdate(newUrl);
+      const parts = result.candidates?.[0]?.content?.parts;
+      if (parts) {
+        for (const part of parts) {
+          if (part.inlineData) {
+            const newUrl = `data:image/png;base64,${part.inlineData.data}`;
+            setCurrentImage(newUrl);
+            onUpdate(newUrl);
+          }
         }
       }
     } catch (error) {
