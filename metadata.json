@@ -1,0 +1,8 @@
+{
+  "name": "Asiacar Service srls - Hub Automotive",
+  "description": "Sito web professionale ad alta conversione per Asiacar Service srls a Comiso (RG). Specializzati in demolizioni, ricambi, vendita e noleggio auto.",
+  "requestFramePermissions": [
+    "geolocation",
+    "camera"
+  ]
+}
