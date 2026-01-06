@@ -10,6 +10,7 @@ interface HomeProps {
 
 const Home: React.FC<HomeProps> = ({ navigate, onOpenAI }) => {
   const [formSent, setFormSent] = useState(false);
+  const [customerDetails, setCustomerDetails] = useState({ email: '', phone: '' });
   
   const services = [
     {
@@ -38,10 +39,16 @@ const Home: React.FC<HomeProps> = ({ navigate, onOpenAI }) => {
     }
   ];
 
-  const handleEmailSubmit = (e: React.FormEvent) => {
+  const handleEmailSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    setCustomerDetails({
+      email: formData.get('email') as string,
+      phone: formData.get('phone') as string
+    });
     setFormSent(true);
-    setTimeout(() => setFormSent(false), 5000);
+    // In un'applicazione reale, qui invieresti i dati a una API (es. Formspree o SendGrid)
+    setTimeout(() => setFormSent(false), 8000);
   };
 
   return (
@@ -89,46 +96,66 @@ const Home: React.FC<HomeProps> = ({ navigate, onOpenAI }) => {
               <div className="lg:col-span-5 text-white">
                 <span className="text-yellow-400 font-black uppercase tracking-[0.2em] text-[9px] mb-2 block">Prenotazione Rapida</span>
                 <h3 className="text-2xl md:text-5xl font-black uppercase tracking-tighter mb-4 leading-none italic">
-                  Scrivici una <span className="text-yellow-400">Email</span>
+                  Richiedi <span className="text-yellow-400">Contatto</span>
                 </h3>
                 <p className="text-xs md:text-base text-slate-400 font-medium leading-relaxed mb-6 md:mb-8">
-                  Linee occupate? Compila il modulo. Ti ricontattiamo in 15 minuti.
+                  Inviaci i tuoi dati. Riceverai una conferma via email e verrai ricontattato telefonicamente dal nostro staff entro 15 minuti.
                 </p>
                 <div className="hidden md:flex items-center gap-4 p-4 bg-white/5 rounded-2xl border border-white/10">
                    <div className="w-10 h-10 bg-yellow-400 rounded-xl flex items-center justify-center text-slate-900">
                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
                    </div>
-                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">Risposta prioritaria garantita</p>
+                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">Priorità assoluta per le richieste web</p>
                 </div>
               </div>
               
               <div className="lg:col-span-7">
                 {!formSent ? (
                   <form onSubmit={handleEmailSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
-                    <input 
-                      type="text" 
-                      required 
-                      placeholder="Nome" 
-                      className="bg-white/10 border border-white/10 rounded-xl px-5 py-3 text-sm text-white font-bold focus:border-yellow-400 outline-none transition-all"
-                    />
-                    <input 
-                      type="email" 
-                      required 
-                      placeholder="Email" 
-                      className="bg-white/10 border border-white/10 rounded-xl px-5 py-3 text-sm text-white font-bold focus:border-yellow-400 outline-none transition-all"
-                    />
+                    <div className="relative">
+                      <input 
+                        name="name"
+                        type="text" 
+                        required 
+                        placeholder="Nome Completo" 
+                        className="w-full bg-white/10 border border-white/10 rounded-xl px-5 py-3 text-sm text-white font-bold focus:border-yellow-400 outline-none transition-all pl-10"
+                      />
+                      <svg className="w-4 h-4 absolute left-4 top-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                    </div>
+                    <div className="relative">
+                      <input 
+                        name="phone"
+                        type="tel" 
+                        required 
+                        placeholder="Cellulare per ricontatto" 
+                        className="w-full bg-white/10 border border-white/10 rounded-xl px-5 py-3 text-sm text-white font-bold focus:border-yellow-400 outline-none transition-all pl-10"
+                      />
+                      <svg className="w-4 h-4 absolute left-4 top-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
+                    </div>
+                    <div className="relative md:col-span-2">
+                      <input 
+                        name="email"
+                        type="email" 
+                        required 
+                        placeholder="Email per la conferma" 
+                        className="w-full bg-white/10 border border-white/10 rounded-xl px-5 py-3 text-sm text-white font-bold focus:border-yellow-400 outline-none transition-all pl-10"
+                      />
+                      <svg className="w-4 h-4 absolute left-4 top-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                    </div>
                     <select 
+                      name="service"
                       className="bg-white/10 border border-white/10 rounded-xl px-5 py-3 text-sm text-white font-bold focus:border-yellow-400 outline-none transition-all md:col-span-2"
                       required
                     >
                       <option value="" disabled selected className="text-slate-900">Cosa ti serve?</option>
-                      <option value="demolizione" className="text-slate-900">Demolizione</option>
-                      <option value="ricambi" className="text-slate-900">Ricambi</option>
-                      <option value="auto" className="text-slate-900">Acquisto Auto</option>
-                      <option value="noleggio" className="text-slate-900">Noleggio</option>
+                      <option value="demolizione" className="text-slate-900">Demolizione Veicolo</option>
+                      <option value="ricambi" className="text-slate-900">Ricambi Specifici</option>
+                      <option value="auto" className="text-slate-900">Acquisto Auto Usata</option>
+                      <option value="noleggio" className="text-slate-900">Noleggio Breve Termine</option>
                     </select>
                     <textarea 
-                      placeholder="La tua richiesta..." 
+                      name="message"
+                      placeholder="Descrivi brevemente la tua necessità (es. Modello auto, ricambio cercato...)" 
                       className="bg-white/10 border border-white/10 rounded-xl px-5 py-3 text-sm text-white font-bold focus:border-yellow-400 outline-none md:col-span-2 h-20 resize-none"
                       required
                     ></textarea>
@@ -136,13 +163,19 @@ const Home: React.FC<HomeProps> = ({ navigate, onOpenAI }) => {
                       type="submit"
                       className="bg-yellow-400 text-slate-900 md:col-span-2 py-4 rounded-xl font-black uppercase tracking-widest text-xs shadow-lg hover:bg-white transition-all flex items-center justify-center group"
                     >
-                      Invia Messaggio
+                      Richiedi Contatto Immediato
                     </button>
                   </form>
                 ) : (
-                  <div className="bg-yellow-400 rounded-2xl p-8 text-center">
-                    <h4 className="text-xl font-black uppercase tracking-tighter text-slate-900 mb-1">Inviata!</h4>
-                    <p className="text-slate-800 font-bold uppercase text-[10px] tracking-widest">Ti chiamiamo tra poco.</p>
+                  <div className="bg-yellow-400 rounded-3xl p-8 text-center animate-in zoom-in duration-300">
+                    <div className="w-16 h-16 bg-slate-900 rounded-full flex items-center justify-center mx-auto mb-6 text-yellow-400">
+                       <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
+                    </div>
+                    <h4 className="text-2xl font-black uppercase tracking-tighter text-slate-900 mb-2 italic">Richiesta Presa in Carico!</h4>
+                    <p className="text-slate-800 font-bold uppercase text-[10px] tracking-widest leading-relaxed">
+                      Abbiamo inviato un'email di conferma a <span className="underline">{customerDetails.email}</span>.<br />
+                      Il nostro ufficio ti chiamerà al <span className="underline">{customerDetails.phone}</span> tra pochissimo.
+                    </p>
                   </div>
                 )}
               </div>

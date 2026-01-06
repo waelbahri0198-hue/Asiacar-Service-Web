@@ -10,7 +10,7 @@ export const SPARE_PARTS: SparePart[] = [
     compatibility: ['Golf 7', 'Audi A3', 'Seat Leon'],
     condition: 'Usato', 
     price: 1250, 
-    image: 'https://images.unsplash.com/photo-1599256621730-535171e28e50?auto=format&fit=crop&q=80&w=800' 
+    image: 'https://images.unsplash.com/photo-1486006396113-c7b349f7131b?auto=format&fit=crop&q=80&w=800' 
   },
   { 
     id: '2', 
@@ -20,7 +20,7 @@ export const SPARE_PARTS: SparePart[] = [
     compatibility: ['Panda 2012-2022'],
     condition: 'Usato', 
     price: 150, 
-    image: 'https://images.unsplash.com/photo-1621360341397-9e69212c75a4?auto=format&fit=crop&q=80&w=800' 
+    image: 'https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&q=80&w=800' 
   },
   { 
     id: '3', 
@@ -40,7 +40,7 @@ export const SPARE_PARTS: SparePart[] = [
     compatibility: ['Audi A3 2018-2021'],
     condition: 'Usato', 
     price: 380, 
-    image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&q=80&w=800' 
+    image: 'https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&q=80&w=800' 
   },
 ];
 
@@ -64,7 +64,7 @@ export const CARS: Car[] = [
     km: 82000, 
     fuel: 'Diesel', 
     price: 14500, 
-    image: 'https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&q=80&w=800',
+    image: 'https://images.unsplash.com/photo-1621360341397-9e69212c75a4?auto=format&fit=crop&q=80&w=800',
     features: ['Navigatore', 'Cerchi in lega', 'Cruise Control']
   },
 ];

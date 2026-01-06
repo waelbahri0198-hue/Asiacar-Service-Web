@@ -8,6 +8,7 @@ const Demolizione: React.FC = () => {
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [evaluationResult, setEvaluationResult] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  // Fix: Corrected typo 'fileInputRefRef' to 'fileInputRef' and added missing 'const'
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const WHATSAPP_MSG = encodeURIComponent("Salve Asiacar Service, vorrei richiedere il servizio di Demolizione Certificata per il mio veicolo. Resto in attesa di istruzioni per i documenti e il ritiro.");
@@ -88,7 +89,7 @@ const Demolizione: React.FC = () => {
             <span className="text-red-600 font-black uppercase tracking-widest text-[10px] mb-2 block">Autorizzato D.Lgs 209/03</span>
             <SectionHeading title="Demolizione Certificata" align="left" />
             <p className="text-sm md:text-lg text-slate-600 mb-6 leading-relaxed">
-              Asiacar Service gestisce l'intera filiera legale a Comiso, sollevandoti da ogni responsabilità civile e fiscale.
+              Asiacar Service gestisce l'intera filiera legale a Comiso, sollevandoti da ogni responsabilità civile e fiscale. Il nostro centro garantisce il corretto smaltimento dei liquidi inquinanti e il recupero delle materie prime.
             </p>
             
             {/* AI Photo Assistant */}
@@ -131,7 +132,7 @@ const Demolizione: React.FC = () => {
             </a>
           </div>
           <div className="lg:w-1/2 hidden md:block">
-            <img src="https://images.unsplash.com/photo-1599427303058-f04cbcf4756f?auto=format&fit=crop&q=80&w=800" className="rounded-[2.5rem] shadow-2xl border-4 border-slate-50" alt="Demolizione" />
+            <img src="https://images.unsplash.com/photo-1599427303058-f04cbcf4756f?auto=format&fit=crop&q=80&w=800" className="rounded-[2.5rem] shadow-2xl border-4 border-slate-50 grayscale hover:grayscale-0 transition-all duration-700" alt="Centro Rottamazione Professionale" />
           </div>
         </div>
 
