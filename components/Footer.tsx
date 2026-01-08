@@ -45,6 +45,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <li><button onClick={() => onNavigate('ricambi')} className="text-slate-400 hover:text-white transition-colors uppercase text-sm font-bold tracking-widest">Shop Ricambi</button></li>
               <li><button onClick={() => onNavigate('demolizione')} className="text-slate-400 hover:text-white transition-colors uppercase text-sm font-bold tracking-widest">Rottamazioni</button></li>
               <li><button onClick={() => onNavigate('auto')} className="text-slate-400 hover:text-white transition-colors uppercase text-sm font-bold tracking-widest">Auto Usate</button></li>
+              <li><button onClick={() => onNavigate('dashboard')} className="text-slate-800/20 hover:text-slate-700 transition-colors uppercase text-[8px] font-black tracking-widest">Area Riservata</button></li>
             </ul>
           </div>
 
@@ -58,8 +59,9 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        <div className="pt-12 border-t border-slate-800 text-center text-slate-500 text-[10px] font-bold uppercase tracking-[0.2em]">
+        <div className="pt-12 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center text-slate-500 text-[10px] font-bold uppercase tracking-[0.2em] gap-4">
           <p>© {new Date().getFullYear()} Asiacar Service srls. Tutti i diritti riservati.</p>
+          <button onClick={() => onNavigate('privacy')} className="hover:text-white transition-colors">Privacy & Cookie Policy</button>
         </div>
       </div>
     </footer>

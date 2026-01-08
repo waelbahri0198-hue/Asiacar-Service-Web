@@ -32,16 +32,13 @@ const App: React.FC = () => {
     setIsAIOpen(true);
   };
 
-  // Funzione centralizzata per catturare i Lead con controlli di sicurezza e notifiche
   const saveLead = async (leadData: Partial<Lead>) => {
-    // 1. Rate Limiting: Max 5 lead all'ora per IP/Sessione
-    const limitStatus = checkRateLimit('lead_capture', 5, 3600000);
+    const limitStatus = checkRateLimit('lead_capture', 10, 3600000);
     if (!limitStatus.allowed) {
-      alert("Hai superato il limite di richieste consentite per questa ora. Riprova più tardi o chiamaci direttamente.");
+      alert("Hai superato il limite di richieste. Riprova più tardi.");
       return;
     }
 
-    // 2. Sanificazione e Validazione rigorosa
     const customerName = sanitizeInput(leadData.customerName || '').slice(0, 100);
     const phoneNumber = sanitizeInput(leadData.phoneNumber || '').slice(0, 20);
     const email = leadData.email ? sanitizeInput(leadData.email).slice(0, 100) : undefined;
@@ -59,23 +56,16 @@ const App: React.FC = () => {
       status: 'nuovo',
     };
 
-    // Salvataggio locale
     const existingLeads = JSON.parse(localStorage.getItem('asiacar_leads') || '[]');
     localStorage.setItem('asiacar_leads', JSON.stringify([newLead, ...existingLeads]));
 
-    // Feedback UI immediato
-    setAutomationNotify(`Richiesta registrata. Invio notifiche in corso...`);
+    setAutomationNotify(`Richiesta "${newLead.serviceType}" registrata correttamente.`);
 
-    // 3. Trigger Notifiche Esterne (Async)
-    // Inviamo le notifiche in background per non bloccare l'UI
+    // Trigger notifiche
     Promise.all([
       sendEmailAutoResponder(newLead),
       sendOwnerNotification(newLead)
-    ]).then(() => {
-      setAutomationNotify(`Lead "${newLead.serviceType}" sincronizzato con successo.`);
-    }).catch(() => {
-      setAutomationNotify(`Richiesta salvata localmente.`);
-    });
+    ]).catch(console.error);
 
     setTimeout(() => setAutomationNotify(null), 5000);
   };
@@ -84,7 +74,7 @@ const App: React.FC = () => {
     switch (currentPage) {
       case 'home': return <Home navigate={setCurrentPage} onOpenAI={() => handleOpenAI()} onLeadCapture={saveLead} />;
       case 'demolizione': return <Demolizione onLeadCapture={saveLead} />;
-      case 'ricambi': return <Ricambi onOpenAI={() => handleOpenAI()} />;
+      case 'ricambi': return <Ricambi onOpenAI={handleOpenAI} onLeadCapture={saveLead} />;
       case 'auto': return <AutoVendita />;
       case 'noleggio': return <Noleggio onOpenAI={handleOpenAI} onLeadCapture={saveLead} />;
       case 'chisiamo': return <ChiSiamo />;
@@ -131,7 +121,7 @@ const App: React.FC = () => {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-3 w-3 bg-yellow-500"></span>
           </span>
-          <span className="text-sm font-black uppercase tracking-widest">Assistente AI</span>
+          <span className="text-sm font-black uppercase tracking-widest italic">Assistente AI</span>
         </button>
       )}
     </div>

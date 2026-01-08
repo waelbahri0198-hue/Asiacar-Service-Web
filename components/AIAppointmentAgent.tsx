@@ -16,7 +16,7 @@ interface AIAppointmentAgentProps {
   onLeadCapture: (data: Partial<Lead>) => void;
 }
 
-const OWNER_PHONE = "393931704997"; 
+const OWNER_PHONE = "3294482997"; 
 
 const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initialMessage, onLeadCapture }) => {
   const [messages, setMessages] = useState<Message[]>([
@@ -26,7 +26,7 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
   const [isTyping, setIsTyping] = useState(false);
   const [isBooked, setIsBooked] = useState(false);
   const [isConfirmed, setIsConfirmed] = useState(false);
-  const [suggestions, setSuggestions] = useState<string[]>(['Rottamazione Auto', 'Disponibilità Ricambi', 'Noleggio Vettura', 'Acquisto Auto']);
+  const [suggestions, setSuggestions] = useState<string[]>(['Rottamazione Auto', 'Ricambi Usati', 'Noleggio Vettura', 'Vendita Auto']);
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const hasInitialized = useRef(false);
@@ -49,12 +49,6 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
     const messageToSend = sanitizeInput(rawInput).slice(0, 500);
     if (!customInput) setInput('');
     
-    const limitStatus = checkRateLimit('ai_chat', 15, 900000);
-    if (!limitStatus.allowed) {
-      setMessages(prev => [...prev, { role: 'model', text: 'Spiacente, hai inviato troppi messaggi. Attendi un momento prima di continuare.' }]);
-      return;
-    }
-
     const newUserMessage: Message = { role: 'user', text: messageToSend };
     const updatedMessages = [...messages, newUserMessage];
     setMessages(updatedMessages);
@@ -72,15 +66,15 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
         model: 'gemini-3-flash-preview',
         contents: contents,
         config: {
-          systemInstruction: `Sei l'assistente virtuale di Asiacar Service srls, con sede a Comiso (Ragusa). 
-          IL TUO OBIETTIVO: Fornire assistenza rapida e raccogliere i dati per un appuntamento (Nome, Telefono, Tipo Servizio, Data e Ora).
-          PERSONALITÀ: Professionale, cortese, efficiente, tipicamente siciliana nell'accoglienza ma moderna nella gestione.
-          REGOLE FONDAMENTALI:
-          1. RISPONDI SEMPRE E SOLO IN ITALIANO.
-          2. Sii sintetico. Non dilungarti in spiegazioni inutili.
-          3. Raccogli i dati mancanti uno alla volta per non confondere l'utente.
-          4. Se l'utente chiede un soccorso stradale, sollecita la chiamata immediata al numero 393931704997.
-          5. Appena hai tutti i dati necessari, attiva la funzione 'saveAppointment' per registrare la pratica.`,
+          systemInstruction: `Sei l'assistente virtuale di Asiacar Service srls, sede a Comiso (Ragusa). 
+          OBIETTIVO: Raccogliere i dati per un appuntamento o richiesta (Nome, Telefono, Tipo Servizio, Data).
+          STILE: Italiano professionale, cortese, efficiente, tipicamente siciliano nell'accoglienza ma moderno.
+          REGOLE:
+          1. RISPONDI SEMPRE IN ITALIANO.
+          2. Sii sintetico e diretto.
+          3. Raccogli un dato alla volta.
+          4. Per soccorso stradale urgente, indica il numero 3294482997.
+          5. Quando hai i dati, usa 'saveAppointment'.`,
           tools: [{ functionDeclarations: [{
             name: 'saveAppointment',
             parameters: {
@@ -102,18 +96,18 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
         const args = response.functionCalls[0].args as any;
         setMessages(prev => [...prev, { 
           role: 'model', 
-          text: `Ecco il riepilogo della tua richiesta:\n🛠 Servizio: ${args.serviceType}\n📅 Data: ${args.date}\n🕒 Orario: ${args.time}\n👤 Cliente: ${args.customerName}\n📞 Recapito: ${args.phoneNumber}\n\nConfermi questi dati per la registrazione della pratica?`,
+          text: `Ecco il riepilogo della richiesta:\n🛠 Servizio: ${args.serviceType}\n📅 Data: ${args.date}\n🕒 Orario: ${args.time}\n👤 Cliente: ${args.customerName}\n📞 Recapito: ${args.phoneNumber}\n\nConfermi questi dati per la registrazione?`,
           appointmentData: args
         }]);
         setIsBooked(true);
-        setSuggestions(['Sì, conferma', 'Modifica i dati']);
+        setSuggestions(['Conferma Dati', 'Modifica Richiesta']);
       } else {
         const aiText = response.text || '';
         setMessages(prev => [...prev, { role: 'model', text: aiText }]);
-        setSuggestions(['Va bene', 'Ho capito', 'Annulla']);
+        setSuggestions(['Va bene', 'Ho capito', 'Indietro']);
       }
     } catch (e: any) {
-      setMessages(prev => [...prev, { role: 'model', text: 'Si è verificato un errore di connessione. Per favore riprova tra qualche istante.' }]);
+      setMessages(prev => [...prev, { role: 'model', text: 'Servizio momentaneamente non disponibile. Riprova più tardi.' }]);
     } finally {
       setIsTyping(false);
     }
@@ -124,11 +118,11 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
       customerName: sanitizeInput(data.customerName),
       phoneNumber: sanitizeInput(data.phoneNumber),
       serviceType: sanitizeInput(data.serviceType),
-      details: `Appuntamento registrato via AI per il giorno ${sanitizeInput(data.date)} alle ore ${sanitizeInput(data.time)}`,
+      details: `Registrazione AI per il ${sanitizeInput(data.date)} alle ${sanitizeInput(data.time)}`,
     });
     setIsConfirmed(true);
     setSuggestions([]);
-    setMessages(prev => [...prev, { role: 'model', text: `Perfetto! La tua pratica è stata registrata correttamente. Ti aspettiamo presso la nostra sede di Comiso il ${data.date} alle ${data.time}.` }]);
+    setMessages(prev => [...prev, { role: 'model', text: `Pratica registrata con successo. Ti aspettiamo a Comiso il ${data.date} alle ore ${data.time}. Grazie!` }]);
   };
 
   return (
@@ -206,7 +200,7 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
                     value={input} 
                     onChange={(e) => setInput(e.target.value)} 
                     onKeyPress={(e) => e.key === 'Enter' && handleSend()} 
-                    placeholder="Scrivi qui..." 
+                    placeholder="Inviaci un messaggio..." 
                     maxLength={500}
                     className="flex-grow bg-slate-100 rounded-xl px-4 py-3 text-[11px] font-bold outline-none border-2 border-transparent focus:border-yellow-400 transition-all" 
                   />
@@ -223,7 +217,7 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
                   onClick={() => {setIsBooked(false); setSuggestions(['Ricambi', 'Rottamazione', 'Noleggio']);}} 
                   className="w-full bg-slate-50 text-slate-400 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest"
                 >
-                  Indietro
+                  Annulla Richiesta
                 </button>
               )}
             </>

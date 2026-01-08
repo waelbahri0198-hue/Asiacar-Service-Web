@@ -2,17 +2,17 @@
 import { Lead } from '../types';
 
 /**
- * Notifica automatica al cliente tramite EmailJS (REST API)
- * Richiede: EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, EMAILJS_PUBLIC_KEY
+ * Notifica automatica al cliente tramite EmailJS
+ * Se l'email manca, il sistema ignora l'invio senza errori.
  */
 export const sendEmailAutoResponder = async (lead: Lead) => {
   const serviceId = (process.env as any).EMAILJS_SERVICE_ID;
   const templateId = (process.env as any).EMAILJS_TEMPLATE_ID;
   const publicKey = (process.env as any).EMAILJS_PUBLIC_KEY;
 
+  // Se mancano le chiavi o l'email del cliente, usciamo senza loggare errori critici
   if (!serviceId || !templateId || !publicKey || !lead.email) {
-    console.warn("EmailJS non configurato o email cliente mancante.");
-    return;
+    return; 
   }
 
   try {
@@ -33,34 +33,31 @@ export const sendEmailAutoResponder = async (lead: Lead) => {
       })
     });
 
-    if (!response.ok) throw new Error("Errore invio EmailJS");
-    console.log("Email auto-responder inviata con successo.");
+    if (!response.ok) throw new Error("EmailJS Response Error");
+    console.debug("Auto-responder inviato a: " + lead.email);
   } catch (error) {
-    console.error("Fallimento EmailJS:", error);
+    console.error("Notifica Email fallita:", error);
   }
 };
 
 /**
- * Notifica istantanea al titolare tramite Telegram Bot API
- * Metodo più rapido e gratuito rispetto a Pushover.
- * Richiede: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+ * Notifica istantanea al titolare tramite Telegram
  */
 export const sendOwnerNotification = async (lead: Lead) => {
   const botToken = (process.env as any).TELEGRAM_BOT_TOKEN;
   const chatId = (process.env as any).TELEGRAM_CHAT_ID;
 
   if (!botToken || !chatId) {
-    console.warn("Notifiche Telegram non configurate.");
     return;
   }
 
   const message = `
-🔔 *NUOVO LEAD ASIACAR*
+🔔 *NUOVO LEAD PORTALE*
 👤 Cliente: ${lead.customerName}
 📞 Tel: ${lead.phoneNumber}
-📧 Email: ${lead.email || 'N/D'}
+📧 Email: ${lead.email || 'Non fornita'}
 🛠 Servizio: ${lead.serviceType}
-📝 Note: ${lead.details}
+📝 Richiesta: ${lead.details}
   `.trim();
 
   try {
@@ -74,9 +71,9 @@ export const sendOwnerNotification = async (lead: Lead) => {
       })
     });
 
-    if (!response.ok) throw new Error("Errore invio Telegram");
-    console.log("Notifica Telegram inviata al titolare.");
+    if (!response.ok) throw new Error("Telegram API Error");
+    console.debug("Notifica Telegram inviata al titolare.");
   } catch (error) {
-    console.error("Fallimento Notifica Telegram:", error);
+    console.error("Notifica Telegram fallita:", error);
   }
 };

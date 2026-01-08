@@ -4,8 +4,8 @@ import { SparePart, Car, RentalCar } from '../types';
 export const SPARE_PARTS: SparePart[] = [
   {
     id: '1',
-    name: 'Kit Pastiglie Freno Anteriori High-Performance',
-    category: 'Freni & Sterzo',
+    name: 'Modulo Frenante Anteriore ad Alta Dissipazione',
+    category: 'Sistemi Frenanti',
     brand: 'Fiat',
     model: 'Panda',
     yearRange: '2012-2024',
@@ -16,8 +16,8 @@ export const SPARE_PARTS: SparePart[] = [
   },
   {
     id: '2',
-    name: 'Filtro Olio Motore Sintetico Avanzato',
-    category: 'Motore & Componenti',
+    name: 'Gruppo Filtrazione Olio Termo-Resistente',
+    category: 'Meccanica & Motori',
     brand: 'Volkswagen',
     model: 'Golf',
     yearRange: '2015-2023',
@@ -28,8 +28,8 @@ export const SPARE_PARTS: SparePart[] = [
   },
   {
     id: '3',
-    name: 'Ammortizzatore Posteriore Gas-Charged',
-    category: 'Telaio & Sospensioni',
+    name: 'Sospensione Idraulica con Taratura Variabile',
+    category: 'Sospensioni & Telaio',
     brand: 'Ford',
     model: 'Fiesta',
     yearRange: '2010-2018',
@@ -40,8 +40,8 @@ export const SPARE_PARTS: SparePart[] = [
   },
   {
     id: '4',
-    name: 'Specchietto Retrovisore Elettrocromico DX',
-    category: 'Carrozzeria',
+    name: 'Retrovisore Esterno con Regolazione Elettrica DX',
+    category: 'Carrozzeria Esterna',
     brand: 'Renault',
     model: 'Clio',
     yearRange: '2016-2022',
@@ -52,8 +52,8 @@ export const SPARE_PARTS: SparePart[] = [
   },
   {
     id: '5',
-    name: 'Kit Frizione Completo Rinforzato',
-    category: 'Cambio & Trasmissione',
+    name: 'Sistema Frizione a Trasmissione Integrata',
+    category: 'Trasmissione & Cambio',
     brand: 'Peugeot',
     model: '208',
     yearRange: '2014-2021',
@@ -64,8 +64,8 @@ export const SPARE_PARTS: SparePart[] = [
   },
   {
     id: '6',
-    name: 'Centralina Gestione Motore ECU Bosch',
-    category: 'Elettronica',
+    name: 'Unità di Controllo Motore ECU Certificata',
+    category: 'Elettronica di Bordo',
     brand: 'BMW',
     model: 'Serie 3',
     yearRange: '2011-2017',
@@ -76,8 +76,8 @@ export const SPARE_PARTS: SparePart[] = [
   },
   {
     id: '7',
-    name: 'Terminale di Scarico in Acciaio Inox',
-    category: 'Sistema di scarico',
+    name: 'Terminali di Scarico in Acciaio Inossidabile',
+    category: 'Scarichi & Emissioni',
     brand: 'Audi',
     model: 'A3',
     yearRange: '2013-2019',
@@ -88,7 +88,7 @@ export const SPARE_PARTS: SparePart[] = [
   },
   {
     id: '8',
-    name: 'Modulo Airbag Integrato Multi-Stage',
+    name: 'Modulo Airbag Frontale e Passeggero Certificato',
     category: 'Sicurezza & Airbag',
     brand: 'Toyota',
     model: 'Yaris',
@@ -100,8 +100,8 @@ export const SPARE_PARTS: SparePart[] = [
   },
   {
     id: '9',
-    name: 'Quadro Strumenti Digitale Virtual Cockpit',
-    category: 'Interni & Strumenti',
+    name: 'Display Virtual Cockpit ad Alta Definizione',
+    category: 'Comfort & Abitacolo',
     brand: 'Mercedes-Benz',
     model: 'Classe A',
     yearRange: '2018-2024',
@@ -112,8 +112,8 @@ export const SPARE_PARTS: SparePart[] = [
   },
   {
     id: '10',
-    name: 'Cerchi in Lega Leggera Diamond Cut 17"',
-    category: 'Cerchi & Gomme',
+    name: 'Set Cerchi in Lega Leggera Diamond Cut 17"',
+    category: 'Ruote & Assetto',
     brand: 'Alfa Romeo',
     model: 'Giulietta',
     yearRange: '2010-2020',
