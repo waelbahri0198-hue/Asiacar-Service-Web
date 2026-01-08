@@ -1,8 +1,9 @@
 {
-  "name": "Asiacar Service srls - Hub Automotive",
-  "description": "Sito web professionale ad alta conversione per Asiacar Service srls a Comiso (RG). Specializzati in demolizioni, ricambi, vendita e noleggio auto.",
+  "name": "Asiacar Service srls - Eccellenza Automotive",
+  "description": "Portale professionale ad alta conversione per Asiacar Service srls a Comiso. Leader in Ricambi Certificati, Rottamazione H24, Vendita e Mobilità Premium.",
   "requestFramePermissions": [
     "geolocation",
-    "camera"
+    "camera",
+    "microphone"
   ]
 }

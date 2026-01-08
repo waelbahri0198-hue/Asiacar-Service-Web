@@ -2,9 +2,10 @@
 import React from 'react';
 
 const WhatsAppFloat: React.FC = () => {
+  const text = encodeURIComponent("Salve Asiacar Service, vorrei ricevere informazioni su...");
   return (
     <a
-      href="https://api.whatsapp.com/send?phone=393931704997&text=Salve,%20vorrei%20ricevere%20informazioni%20su..."
+      href={`https://wa.me/3294482997?text=${text}`}
       target="_blank"
       rel="noopener noreferrer"
       className="fixed bottom-6 right-6 z-[60] bg-green-500 text-white p-4 rounded-full shadow-2xl hover:bg-green-600 transition-all hover:scale-110 active:scale-95 flex items-center justify-center border-4 border-white md:p-5"

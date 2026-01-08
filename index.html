@@ -1,36 +1,87 @@
+
 <!DOCTYPE html>
 <html lang="it">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Asiacar Service srls - Comiso (RG)</title>
+    <title>Asiacar Service | Ricambi, Demolizioni e Noleggio Auto a Comiso (RG)</title>
+    <meta name="description" content="Centro autorizzato demolizione auto, vendita ricambi usati garantiti e noleggio a Comiso. Soccorso stradale H24 in tutta la provincia di Ragusa. Trasparenza e professionalità." />
+    <meta name="keywords" content="ricambi auto Comiso, demolizione auto Ragusa, auto usate Comiso, noleggio auto aeroporto Comiso, soccorso stradale Ragusa" />
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="Asiacar Service - Hub Automotive Comiso" />
+    <meta property="og:description" content="Ricambi garantiti e servizi automotive rapidi." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&q=80&w=1200" />
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- JSON-LD Local Business -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "AutoRepair",
+      "name": "Asiacar Service srls",
+      "image": "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&q=80&w=1200",
+      "@id": "",
+      "url": "https://asiacarservice.it",
+      "telephone": "+393931704997",
+      "priceRange": "$$",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Via delle Americhe snc",
+        "addressLocality": "Comiso",
+        "postalCode": "97013",
+        "addressRegion": "RG",
+        "addressCountry": "IT"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 36.9455,
+        "longitude": 14.6067
+      },
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          "opens": "08:30",
+          "closes": "18:30"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": "Saturday",
+          "opens": "08:30",
+          "closes": "13:00"
+        }
+      ]
+    }
+    </script>
+
     <style>
-      body {
-        font-family: 'Inter', sans-serif;
-      }
-      .scroll-smooth {
-        scroll-behavior: smooth;
-      }
+      body { font-family: 'Inter', sans-serif; }
+      .scroll-smooth { scroll-behavior: smooth; }
+      .bg-grid { background-image: radial-gradient(circle at 2px 2px, rgba(0,0,0,0.05) 1px, transparent 0); background-size: 24px 24px; }
+      .shimmer { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); background-size: 200% 100%; animation: shimmer 2s infinite; }
+      @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
     </style>
-  <script type="importmap">
-{
-  "imports": {
-    "react/": "https://esm.sh/react@^19.2.3/",
-    "react": "https://esm.sh/react@^19.2.3",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
-    "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
-    "vite": "https://esm.sh/vite@^7.3.0",
-    "@vitejs/plugin-react": "https://esm.sh/@vitejs/plugin-react@^5.1.2",
-    "process": "https://esm.sh/process@^0.11.10"
-  }
-}
-</script>
-</head>
-  <body class="bg-white text-slate-900 overflow-x-hidden">
+    <script type="importmap">
+    {
+      "imports": {
+        "react/": "https://esm.sh/react@^19.2.3/",
+        "react": "https://esm.sh/react@^19.2.3",
+        "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+        "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
+        "vite": "https://esm.sh/vite@^7.3.0",
+        "@vitejs/plugin-react": "https://esm.sh/@vitejs/plugin-react@^5.1.2",
+        "process": "https://esm.sh/process@^0.11.10"
+      }
+    }
+    </script>
+  </head>
+  <body class="bg-white text-slate-900 overflow-x-hidden bg-grid">
     <div id="root"></div>
     <script type="module" src="/index.tsx"></script>
   </body>

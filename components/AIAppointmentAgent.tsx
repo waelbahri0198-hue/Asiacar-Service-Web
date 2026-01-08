@@ -1,6 +1,8 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { GoogleGenAI, Type } from '@google/genai';
+import { Lead } from '../types';
+import { sanitizeInput, checkRateLimit } from '../utils/security';
 
 interface Message {
   role: 'user' | 'model';
@@ -11,19 +13,20 @@ interface Message {
 interface AIAppointmentAgentProps {
   onClose: () => void;
   initialMessage?: string;
+  onLeadCapture: (data: Partial<Lead>) => void;
 }
 
 const OWNER_PHONE = "393931704997"; 
 
-const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initialMessage }) => {
+const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initialMessage, onLeadCapture }) => {
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'model', text: 'Benvenuto in Asiacar Service. Come posso aiutarti con la tua auto oggi?' }
+    { role: 'model', text: 'Benvenuto in Asiacar Service. Sono il tuo assistente virtuale dedicato alla provincia di Ragusa. Come posso aiutarti oggi?' }
   ]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [isBooked, setIsBooked] = useState(false);
   const [isConfirmed, setIsConfirmed] = useState(false);
-  const [suggestions, setSuggestions] = useState<string[]>(['Demolizione Auto', 'Ricambi Usati', 'Noleggio Rapido', 'Acquisto Auto']);
+  const [suggestions, setSuggestions] = useState<string[]>(['Rottamazione Auto', 'Disponibilità Ricambi', 'Noleggio Vettura', 'Acquisto Auto']);
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const hasInitialized = useRef(false);
@@ -40,11 +43,18 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
   }, [initialMessage]);
 
   const handleSend = async (customInput?: string) => {
-    const messageToSend = customInput || input.trim();
-    if (!messageToSend || isTyping || isConfirmed) return;
+    const rawInput = customInput || input.trim();
+    if (!rawInput || isTyping || isConfirmed) return;
     
+    const messageToSend = sanitizeInput(rawInput).slice(0, 500);
     if (!customInput) setInput('');
     
+    const limitStatus = checkRateLimit('ai_chat', 15, 900000);
+    if (!limitStatus.allowed) {
+      setMessages(prev => [...prev, { role: 'model', text: 'Spiacente, hai inviato troppi messaggi. Attendi un momento prima di continuare.' }]);
+      return;
+    }
+
     const newUserMessage: Message = { role: 'user', text: messageToSend };
     const updatedMessages = [...messages, newUserMessage];
     setMessages(updatedMessages);
@@ -53,7 +63,6 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
 
     try {
       const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-      
       const contents = updatedMessages.map(m => ({
         role: m.role,
         parts: [{ text: m.text }]
@@ -63,14 +72,15 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
         model: 'gemini-3-flash-preview',
         contents: contents,
         config: {
-          systemInstruction: `Sei l'assistente virtuale di Asiacar Service a Comiso. 
-          IL TUO OBIETTIVO: Raccogliere Nome, Telefono, Tipo Servizio, Data e Ora.
+          systemInstruction: `Sei l'assistente virtuale di Asiacar Service srls, con sede a Comiso (Ragusa). 
+          IL TUO OBIETTIVO: Fornire assistenza rapida e raccogliere i dati per un appuntamento (Nome, Telefono, Tipo Servizio, Data e Ora).
+          PERSONALITÀ: Professionale, cortese, efficiente, tipicamente siciliana nell'accoglienza ma moderna nella gestione.
           REGOLE FONDAMENTALI:
-          1. LEGGI LA CRONOLOGIA: Se l'utente ha già fornito un dato (es. Nome o Data), NON chiederlo di nuovo.
-          2. ESTRAZIONE: Se l'utente dice "domani 6 gennaio", intendi la data del 6 gennaio.
-          3. SINTESI: Rispondi in modo brevissimo e professionale.
-          4. FUNZIONE: Appena hai tutti i dati, attiva la funzione 'saveAppointment'.
-          5. SUGGERIMENTI: Se manca l'orario, proponi 09:00 o 15:00. Se manca il servizio, proponi quelli principali.`,
+          1. RISPONDI SEMPRE E SOLO IN ITALIANO.
+          2. Sii sintetico. Non dilungarti in spiegazioni inutili.
+          3. Raccogli i dati mancanti uno alla volta per non confondere l'utente.
+          4. Se l'utente chiede un soccorso stradale, sollecita la chiamata immediata al numero 393931704997.
+          5. Appena hai tutti i dati necessari, attiva la funzione 'saveAppointment' per registrare la pratica.`,
           tools: [{ functionDeclarations: [{
             name: 'saveAppointment',
             parameters: {
@@ -92,50 +102,43 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
         const args = response.functionCalls[0].args as any;
         setMessages(prev => [...prev, { 
           role: 'model', 
-          text: `Perfetto, ho riepilogato tutto:\n🔧 Servizio: ${args.serviceType}\n📅 Data: ${args.date}\n🕒 Ore: ${args.time}\n👤 Cliente: ${args.customerName}\n📞 Tel: ${args.phoneNumber}\n\nConfermi i dati?`,
+          text: `Ecco il riepilogo della tua richiesta:\n🛠 Servizio: ${args.serviceType}\n📅 Data: ${args.date}\n🕒 Orario: ${args.time}\n👤 Cliente: ${args.customerName}\n📞 Recapito: ${args.phoneNumber}\n\nConfermi questi dati per la registrazione della pratica?`,
           appointmentData: args
         }]);
         setIsBooked(true);
-        setSuggestions(['Sì, conferma tutto', 'No, voglio cambiare']);
+        setSuggestions(['Sì, conferma', 'Modifica i dati']);
       } else {
         const aiText = response.text || '';
         setMessages(prev => [...prev, { role: 'model', text: aiText }]);
-        
-        if (aiText.toLowerCase().includes('orario') || aiText.toLowerCase().includes('ora')) {
-          setSuggestions(['Alle 09:00', 'Alle 11:30', 'Alle 15:00', 'Alle 17:00']);
-        } else if (aiText.toLowerCase().includes('servizio')) {
-          setSuggestions(['Tagliando', 'Revisione', 'Demolizione', 'Ricambi']);
-        } else {
-          setSuggestions(['Ok procedi', 'Ho finito', 'Annulla']);
-        }
+        setSuggestions(['Va bene', 'Ho capito', 'Annulla']);
       }
-    } catch (e) {
-      setMessages(prev => [...prev, { role: 'model', text: 'Ops, c\'è stato un errore di connessione. Riprova tra un istante.' }]);
+    } catch (e: any) {
+      setMessages(prev => [...prev, { role: 'model', text: 'Si è verificato un errore di connessione. Per favore riprova tra qualche istante.' }]);
     } finally {
       setIsTyping(false);
     }
   };
 
   const handleFinalConfirmation = (data: any) => {
+    onLeadCapture({
+      customerName: sanitizeInput(data.customerName),
+      phoneNumber: sanitizeInput(data.phoneNumber),
+      serviceType: sanitizeInput(data.serviceType),
+      details: `Appuntamento registrato via AI per il giorno ${sanitizeInput(data.date)} alle ore ${sanitizeInput(data.time)}`,
+    });
     setIsConfirmed(true);
     setSuggestions([]);
-    setMessages(prev => [...prev, { role: 'model', text: `OTTIMO! Appuntamento registrato. Ti aspettiamo il ${data.date} alle ${data.time}. Riceverai a breve una conferma sul tuo cellulare.` }]);
-  };
-
-  const generateWhatsAppLink = (data: any) => {
-    const text = `PRENOTAZIONE ASIACAR:\n- Cliente: ${data.customerName}\n- Tel: ${data.phoneNumber}\n- Servizio: ${data.serviceType}\n- Quando: ${data.date} ore ${data.time}`;
-    return `https://api.whatsapp.com/send?phone=${OWNER_PHONE}&text=${encodeURIComponent(text)}`;
+    setMessages(prev => [...prev, { role: 'model', text: `Perfetto! La tua pratica è stata registrata correttamente. Ti aspettiamo presso la nostra sede di Comiso il ${data.date} alle ${data.time}.` }]);
   };
 
   return (
     <div className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 animate-in fade-in duration-300">
       <div className="bg-white w-full max-w-[360px] h-[75vh] md:h-[540px] rounded-[2rem] shadow-2xl flex flex-col overflow-hidden border border-slate-200">
-        {/* Compact Header */}
         <div className="bg-slate-900 px-4 py-3 flex justify-between items-center shrink-0 border-b border-white/10">
           <div className="flex items-center space-x-2 text-white">
             <div className="w-8 h-8 bg-yellow-400 rounded-lg flex items-center justify-center text-slate-900 font-black text-sm">AS</div>
             <div>
-              <p className="text-[8px] font-black uppercase tracking-widest leading-none text-yellow-400">Live Agent</p>
+              <p className="text-[8px] font-black uppercase tracking-widest leading-none text-yellow-400">Hub Digitale</p>
               <p className="text-[10px] font-bold text-white uppercase tracking-tight">Asiacar Service</p>
             </div>
           </div>
@@ -144,7 +147,6 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
           </button>
         </div>
 
-        {/* Chat Body - Optimized Spacing */}
         <div className="flex-grow overflow-y-auto p-3 md:p-4 space-y-4 bg-slate-50/50">
           {messages.map((m, i) => (
             <div key={i} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'} animate-in slide-in-from-bottom-1 duration-300`}>
@@ -166,19 +168,6 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
                   </button>
                 </div>
               )}
-              
-              {isConfirmed && i === messages.length - 1 && (
-                <div className="mt-3 w-full">
-                  <a 
-                    href={generateWhatsAppLink(messages[messages.length-2].appointmentData)} 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    className="flex items-center justify-center bg-green-500 text-white p-4 rounded-xl shadow-xl hover:bg-green-600 transition-all"
-                  >
-                    <span className="font-black uppercase tracking-widest text-[10px]">Apri su WhatsApp</span>
-                  </a>
-                </div>
-              )}
             </div>
           ))}
           {isTyping && (
@@ -193,7 +182,6 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Footer with Suggestions and Input - Compact */}
         <div className="p-3 bg-white border-t border-slate-100">
           {!isConfirmed && (
             <>
@@ -219,6 +207,7 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
                     onChange={(e) => setInput(e.target.value)} 
                     onKeyPress={(e) => e.key === 'Enter' && handleSend()} 
                     placeholder="Scrivi qui..." 
+                    maxLength={500}
                     className="flex-grow bg-slate-100 rounded-xl px-4 py-3 text-[11px] font-bold outline-none border-2 border-transparent focus:border-yellow-400 transition-all" 
                   />
                   <button 
@@ -231,22 +220,13 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
                 </div>
               ) : (
                 <button 
-                  onClick={() => {setIsBooked(false); setSuggestions(['Demolizione Auto', 'Ricambi Usati', 'Noleggio Rapido', 'Acquisto Auto']);}} 
+                  onClick={() => {setIsBooked(false); setSuggestions(['Ricambi', 'Rottamazione', 'Noleggio']);}} 
                   className="w-full bg-slate-50 text-slate-400 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest"
                 >
-                  Modifica Dati
+                  Indietro
                 </button>
               )}
             </>
-          )}
-          
-          {isConfirmed && (
-            <button 
-              onClick={onClose} 
-              className="w-full bg-slate-900 text-white py-3 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-md"
-            >
-              CHIUDI
-            </button>
           )}
         </div>
       </div>

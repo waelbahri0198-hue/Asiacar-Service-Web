@@ -1,16 +1,32 @@
 
-export type Page = 'home' | 'demolizione' | 'ricambi' | 'auto' | 'noleggio' | 'chisiamo' | 'contatti' | 'privacy';
+export type Page = 'home' | 'demolizione' | 'ricambi' | 'auto' | 'noleggio' | 'chisiamo' | 'contatti' | 'privacy' | 'dashboard';
+
+export type LeadStatus = 'nuovo' | 'contattato' | 'trattativa' | 'chiuso' | 'perso';
+
+export interface Lead {
+  id: string;
+  timestamp: number;
+  customerName: string;
+  phoneNumber: string;
+  email?: string;
+  serviceType: string;
+  details: string;
+  status: LeadStatus;
+  notes?: string;
+  lastUpdate?: number;
+}
 
 export interface SparePart {
   id: string;
   name: string;
   category: string;
   brand: string;
+  model: string; // Modello primario per ricerca rapida
+  yearRange: string; // Esempio "2015-2021"
   compatibility: string[]; 
   condition: 'Nuovo' | 'Usato' | 'Rigenerato';
   price?: number;
-  image: string;
-  originalImage?: string; // Mantiene traccia dell'originale se l'AI modifica l'immagine
+  images: string[];
 }
 
 export interface Car {
@@ -21,7 +37,7 @@ export interface Car {
   km: number;
   fuel: string;
   price: number;
-  image: string;
+  images: string[];
   features: string[];
 }
 
@@ -30,5 +46,14 @@ export interface RentalCar {
   category: string;
   model: string;
   pricePerDay: number;
-  image: string;
+  images: string[];
+}
+
+export interface Review {
+  id: string;
+  author: string;
+  rating: number;
+  text: string;
+  date: string;
+  service: string;
 }
