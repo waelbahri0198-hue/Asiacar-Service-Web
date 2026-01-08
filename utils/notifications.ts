@@ -3,20 +3,20 @@ import { Lead } from '../types';
 
 /**
  * Notifica automatica al cliente tramite EmailJS
- * Se l'email manca, il sistema ignora l'invio senza errori.
+ * Se l'email o la configurazione mancano, il sistema ignora l'invio in silenzio.
  */
 export const sendEmailAutoResponder = async (lead: Lead) => {
   const serviceId = (process.env as any).EMAILJS_SERVICE_ID;
   const templateId = (process.env as any).EMAILJS_TEMPLATE_ID;
   const publicKey = (process.env as any).EMAILJS_PUBLIC_KEY;
 
-  // Se mancano le chiavi o l'email del cliente, usciamo senza loggare errori critici
-  if (!serviceId || !templateId || !publicKey || !lead.email) {
+  // Controllo robusto: se le chiavi sono assenti, undefined o stringhe vuote
+  if (!serviceId || !templateId || !publicKey || !lead.email || serviceId === "" || templateId === "") {
     return; 
   }
 
   try {
-    const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+    await fetch('https://api.emailjs.com/api/v1.0/email/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -32,11 +32,9 @@ export const sendEmailAutoResponder = async (lead: Lead) => {
         }
       })
     });
-
-    if (!response.ok) throw new Error("EmailJS Response Error");
-    console.debug("Auto-responder inviato a: " + lead.email);
   } catch (error) {
-    console.error("Notifica Email fallita:", error);
+    // Silenzioso in produzione per non disturbare l'UX
+    console.debug("Email non inviata.");
   }
 };
 
@@ -47,7 +45,7 @@ export const sendOwnerNotification = async (lead: Lead) => {
   const botToken = (process.env as any).TELEGRAM_BOT_TOKEN;
   const chatId = (process.env as any).TELEGRAM_CHAT_ID;
 
-  if (!botToken || !chatId) {
+  if (!botToken || !chatId || botToken === "") {
     return;
   }
 
@@ -61,7 +59,7 @@ export const sendOwnerNotification = async (lead: Lead) => {
   `.trim();
 
   try {
-    const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+    await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -70,10 +68,7 @@ export const sendOwnerNotification = async (lead: Lead) => {
         parse_mode: 'Markdown'
       })
     });
-
-    if (!response.ok) throw new Error("Telegram API Error");
-    console.debug("Notifica Telegram inviata al titolare.");
   } catch (error) {
-    console.error("Notifica Telegram fallita:", error);
+    console.debug("Telegram non inviato.");
   }
 };

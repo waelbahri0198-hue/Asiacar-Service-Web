@@ -19,53 +19,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     
-    <!-- JSON-LD Local Business -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "AutoRepair",
-      "name": "Asiacar Service srls",
-      "image": "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&q=80&w=1200",
-      "@id": "",
-      "url": "https://asiacarservice.it",
-      "telephone": "+393931704997",
-      "priceRange": "$$",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "Via delle Americhe snc",
-        "addressLocality": "Comiso",
-        "postalCode": "97013",
-        "addressRegion": "RG",
-        "addressCountry": "IT"
-      },
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 36.9455,
-        "longitude": 14.6067
-      },
-      "openingHoursSpecification": [
-        {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-          "opens": "08:30",
-          "closes": "18:30"
-        },
-        {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": "Saturday",
-          "opens": "08:30",
-          "closes": "13:00"
-        }
-      ]
-    }
-    </script>
-
     <style>
       body { font-family: 'Inter', sans-serif; }
       .scroll-smooth { scroll-behavior: smooth; }
       .bg-grid { background-image: radial-gradient(circle at 2px 2px, rgba(0,0,0,0.05) 1px, transparent 0); background-size: 24px 24px; }
-      .shimmer { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); background-size: 200% 100%; animation: shimmer 2s infinite; }
-      @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+      
+      /* Ottimizzazione Mobile Global */
+      @media (max-width: 640px) {
+        html { font-size: 14px; } /* Rimpicciolisce la scala di base */
+        .section-padding { padding-top: 2rem; padding-bottom: 2rem; }
+        h1, h2 { letter-spacing: -0.05em; }
+        .container { px: 1rem; }
+      }
     </style>
     <script type="importmap">
     {
