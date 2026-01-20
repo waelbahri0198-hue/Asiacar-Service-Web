@@ -136,12 +136,19 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
               <p className="text-[10px] font-bold text-white uppercase tracking-tight">Asiacar Service</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors p-1.5 bg-white/5 rounded-full">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" /></svg>
+          <button
+            onClick={onClose}
+            className="text-slate-400 hover:text-white transition-colors p-1.5 bg-white/5 rounded-full focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-2 outline-none"
+            aria-label="Chiudi assistente"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
 
-        <div className="flex-grow overflow-y-auto p-3 md:p-4 space-y-4 bg-slate-50/50">
+        <div
+          className="flex-grow overflow-y-auto p-3 md:p-4 space-y-4 bg-slate-50/50"
+          aria-live="polite"
+        >
           {messages.map((m, i) => (
             <div key={i} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'} animate-in slide-in-from-bottom-1 duration-300`}>
               <div className={`max-w-[90%] p-3 rounded-2xl text-[12px] font-bold leading-snug shadow-sm ${
@@ -156,7 +163,7 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
                 <div className="mt-3 w-full">
                   <button 
                     onClick={() => handleFinalConfirmation(m.appointmentData)} 
-                    className="w-full bg-slate-900 text-white py-3 px-4 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg hover:scale-[1.02] active:scale-95 transition-all"
+                    className="w-full bg-slate-900 text-white py-3 px-4 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg hover:scale-[1.02] active:scale-95 transition-all focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-2 outline-none"
                   >
                     CONFERMA ORA
                   </button>
@@ -185,7 +192,8 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
                     <button
                       key={idx}
                       onClick={() => handleSend(s)}
-                      className="bg-slate-50 hover:bg-yellow-400 hover:text-slate-900 text-slate-500 px-3 py-1.5 rounded-full text-[9px] font-black uppercase tracking-tight transition-all border border-slate-200"
+                      className="bg-slate-50 hover:bg-yellow-400 hover:text-slate-900 text-slate-500 px-3 py-1.5 rounded-full text-[9px] font-black uppercase tracking-tight transition-all border border-slate-200 focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-2 outline-none"
+                      aria-label={`Suggerimento: ${s}`}
                     >
                       {s}
                     </button>
@@ -199,17 +207,19 @@ const AIAppointmentAgent: React.FC<AIAppointmentAgentProps> = ({ onClose, initia
                     type="text" 
                     value={input} 
                     onChange={(e) => setInput(e.target.value)} 
-                    onKeyPress={(e) => e.key === 'Enter' && handleSend()} 
+                    onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                     placeholder="Inviaci un messaggio..." 
+                    aria-label="Inserisci il tuo messaggio"
                     maxLength={500}
                     className="flex-grow bg-slate-100 rounded-xl px-4 py-3 text-[11px] font-bold outline-none border-2 border-transparent focus:border-yellow-400 transition-all" 
                   />
                   <button 
                     onClick={() => handleSend()} 
                     disabled={!input.trim()}
-                    className="bg-slate-900 text-white p-3 rounded-xl shadow-md disabled:opacity-30"
+                    className="bg-slate-900 text-white p-3 rounded-xl shadow-md disabled:opacity-30 focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-2 outline-none"
+                    aria-label="Invia messaggio"
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 12h14M12 5l7 7-7 7" /></svg>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 12h14M12 5l7 7-7 7" /></svg>
                   </button>
                 </div>
               ) : (
