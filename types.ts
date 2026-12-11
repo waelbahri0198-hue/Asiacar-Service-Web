@@ -9,9 +9,11 @@ export interface Lead {
   customerName: string;
   phoneNumber: string;
   email?: string;
-  serviceType: string;
+  serviceType: string; // 'Ricambi' | 'Demolizione' | 'Auto' | 'Noleggio' | 'Soccorso'
+  source: 'Sito' | 'Chat_AI' | 'WhatsApp' | 'Form';
   details: string;
   status: LeadStatus;
+  priority: 'Bassa' | 'Media' | 'Alta';
   notes?: string;
   lastUpdate?: number;
 }
@@ -21,8 +23,8 @@ export interface SparePart {
   name: string;
   category: string;
   brand: string;
-  model: string; // Modello primario per ricerca rapida
-  yearRange: string; // Esempio "2015-2021"
+  model: string;
+  yearRange: string;
   compatibility: string[]; 
   condition: 'Nuovo' | 'Usato' | 'Rigenerato';
   price?: number;

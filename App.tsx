@@ -16,6 +16,7 @@ import WhatsAppFloat from './components/WhatsAppFloat';
 import AIAppointmentAgent from './components/AIAppointmentAgent';
 import { sanitizeInput, checkRateLimit } from './utils/security';
 import { sendEmailAutoResponder, sendOwnerNotification } from './utils/notifications';
+import { syncLeadToCloud } from './utils/supabase';
 
 const App: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<Page>('home');
@@ -33,41 +34,38 @@ const App: React.FC = () => {
   };
 
   const saveLead = async (leadData: Partial<Lead>) => {
-    const limitStatus = checkRateLimit('lead_capture', 10, 3600000);
-    if (!limitStatus.allowed) {
-      alert("Hai superato il limite di richieste. Riprova più tardi.");
-      return;
-    }
-
-    const customerName = sanitizeInput(leadData.customerName || '').slice(0, 100);
-    const phoneNumber = sanitizeInput(leadData.phoneNumber || '').slice(0, 20);
-    const email = leadData.email ? sanitizeInput(leadData.email).slice(0, 100) : undefined;
-    const serviceType = sanitizeInput(leadData.serviceType || 'Generale').slice(0, 50);
-    const details = sanitizeInput(leadData.details || '').slice(0, 500);
+    const limitStatus = checkRateLimit('lead_capture', 15, 3600000);
+    if (!limitStatus.allowed) return;
 
     const newLead: Lead = {
-      id: Math.random().toString(36).substr(2, 9),
+      id: `ASC-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`.toUpperCase(),
       timestamp: Date.now(),
-      customerName: customerName || 'Cliente Web',
-      phoneNumber: phoneNumber,
-      email: email,
-      serviceType: serviceType,
-      details: details,
+      customerName: sanitizeInput(leadData.customerName || 'Cliente Web'),
+      phoneNumber: sanitizeInput(leadData.phoneNumber || ''),
+      email: leadData.email ? sanitizeInput(leadData.email) : undefined,
+      serviceType: sanitizeInput(leadData.serviceType || 'Generale'),
+      source: (leadData.source as any) || 'Sito',
+      details: sanitizeInput(leadData.details || ''),
       status: 'nuovo',
+      priority: leadData.details?.toLowerCase().includes('urgente') || leadData.serviceType === 'Soccorso' ? 'Alta' : 'Media',
     };
 
+    // 1. Storage Locale (Sempre attivo per offline/velocità)
     const existingLeads = JSON.parse(localStorage.getItem('asiacar_leads') || '[]');
     localStorage.setItem('asiacar_leads', JSON.stringify([newLead, ...existingLeads]));
 
-    setAutomationNotify(`Richiesta "${newLead.serviceType}" registrata correttamente.`);
+    // 2. Sincronizzazione Supabase (Background)
+    const cloudRecord = await syncLeadToCloud(newLead);
+    
+    setAutomationNotify(cloudRecord ? `Lead Sincronizzato Cloud` : `Lead salvato localmente`);
 
-    // Trigger notifiche
+    // 3. Notifiche immediate
     Promise.all([
       sendEmailAutoResponder(newLead),
       sendOwnerNotification(newLead)
-    ]).catch(console.error);
+    ]).catch(() => console.debug("Notifiche in standby"));
 
-    setTimeout(() => setAutomationNotify(null), 5000);
+    setTimeout(() => setAutomationNotify(null), 4000);
   };
 
   const renderPage = () => {
@@ -95,9 +93,9 @@ const App: React.FC = () => {
       <WhatsAppFloat />
       
       {automationNotify && (
-        <div className="fixed top-24 left-1/2 -translate-x-1/2 z-[100] bg-slate-900 text-white px-6 py-3 rounded-full shadow-2xl flex items-center space-x-3 border border-yellow-400/50 animate-in slide-in-from-top-4 duration-500">
-          <div className="w-2 h-2 bg-yellow-400 rounded-full animate-ping"></div>
-          <span className="text-[10px] font-black uppercase tracking-widest">{automationNotify}</span>
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[100] bg-slate-900 text-white px-5 py-2.5 rounded-full shadow-2xl flex items-center space-x-3 border border-yellow-400/30 animate-in slide-in-from-top-4 duration-500">
+          <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></div>
+          <span className="text-[9px] font-black uppercase tracking-widest">{automationNotify}</span>
         </div>
       )}
 
@@ -108,20 +106,20 @@ const App: React.FC = () => {
             setInitialAIMessage(undefined);
           }} 
           initialMessage={initialAIMessage}
-          onLeadCapture={saveLead}
+          onLeadCapture={(data) => saveLead({ ...data, source: 'Chat_AI' })}
         />
       )}
       
       {!isAIOpen && currentPage !== 'dashboard' && (
         <button 
           onClick={() => handleOpenAI()}
-          className="fixed bottom-24 right-6 z-50 bg-slate-900 text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center space-x-3 hover:bg-slate-800 transition-all border border-slate-700 md:bottom-32"
+          className="fixed bottom-24 right-6 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center space-x-3 hover:bg-slate-800 transition-all border border-slate-700 md:bottom-32"
         >
-          <span className="relative flex h-3 w-3">
+          <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-yellow-500"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-yellow-500"></span>
           </span>
-          <span className="text-sm font-black uppercase tracking-widest italic">Assistente AI</span>
+          <span className="text-[10px] font-black uppercase tracking-widest italic">AI Assistant</span>
         </button>
       )}
     </div>
